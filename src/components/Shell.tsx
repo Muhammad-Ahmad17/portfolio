@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { Link, useLocation } from "react-router-dom";
+import { Interact } from "@/components/Interact";
 import { portfolio } from "@/data/portfolio";
 import { useTheme } from "@/theme/useTheme";
 
@@ -13,12 +14,18 @@ export function Shell({ children }: { children: ReactNode }) {
       <a className="skip no-print" href="#content">
         Skip to content
       </a>
+      <Interact showNav={isHome} />
       {isHome ? null : (
         <header className="topbar no-print">
           <Link to="/" className="brand">
             {portfolio.name}
           </Link>
-          <button type="button" className="theme" onClick={toggle} aria-pressed={theme === "dark"}>
+          <button
+            type="button"
+            className="theme"
+            onClick={(event) => toggle({ clientX: event.clientX, clientY: event.clientY })}
+            aria-pressed={theme === "dark"}
+          >
             {theme === "dark" ? "Light mode" : "Dark mode"}
           </button>
         </header>

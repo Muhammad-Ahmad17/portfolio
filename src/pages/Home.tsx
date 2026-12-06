@@ -1,6 +1,8 @@
 import { ExtLink } from "@/components/ExtLink";
+import { showToast } from "@/lib/toast";
 import { Shell } from "@/components/Shell";
 import { offlineLiveUrls, portfolio, showPlaceholders, type PortfolioLink } from "@/data/portfolio";
+import type { ReactNode } from "react";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { useTheme } from "@/theme/useTheme";
 
@@ -14,6 +16,37 @@ function Links({ links }: { links: readonly PortfolioLink[] }) {
         </ExtLink>
       ))}
     </p>
+  );
+}
+
+function anchorProps(href: string) {
+  return /^https?:/i.test(href) ? { target: "_blank" as const, rel: "noreferrer" } : {};
+}
+
+function primaryLink(links: readonly PortfolioLink[]) {
+  const order = ["Live", "Visit the site", "Demo", "Source", "Daily progress log"];
+  for (const label of order) {
+    const found = links.find((link) => link.label === label);
+    if (found) return found;
+  }
+  return links[0];
+}
+
+function Row({
+  href,
+  index,
+  children,
+}: {
+  href?: string;
+  index: number;
+  children: ReactNode;
+}) {
+  return (
+    <article className="item" style={{ ["--i" as string]: index }}>
+      {href ? <a className="stretch" href={href} tabIndex={-1} aria-hidden="true" {...anchorProps(href)} /> : null}
+      {children}
+      {href ? <span className="arrow" aria-hidden="true" /> : null}
+    </article>
   );
 }
 
@@ -33,15 +66,17 @@ export default function Home() {
 
   return (
     <Shell>
-      <header className="resume-head">
-        <img
-          className="portrait"
-          src="/images/ahmad-avatar-300.webp"
-          srcSet="/images/ahmad-avatar-300.webp 1x, /images/ahmad-avatar-600.webp 2x"
-          width={144}
-          height={144}
-          alt="Muhammad Ahmad"
-        />
+      <header className="resume-head reveal">
+        <div className="portrait-frame">
+          <img
+            className="portrait"
+            src="/images/ahmad-avatar-300.webp"
+            srcSet="/images/ahmad-avatar-300.webp 1x, /images/ahmad-avatar-600.webp 2x"
+            width={144}
+            height={144}
+            alt="Muhammad Ahmad"
+          />
+        </div>
         <div className="identity">
           <h1>{portfolio.name}</h1>
           <p className="title">
@@ -54,7 +89,12 @@ export default function Home() {
           </p>
         </div>
         <div className="head-actions">
-          <button type="button" className="theme no-print" onClick={toggle} aria-pressed={theme === "dark"}>
+          <button
+            type="button"
+            className="theme no-print"
+            onClick={(event) => toggle({ clientX: event.clientX, clientY: event.clientY })}
+            aria-pressed={theme === "dark"}
+          >
             {theme === "dark" ? "Light mode" : "Dark mode"}
           </button>
           <a className="download" href={portfolio.resumePdf}>
@@ -68,22 +108,42 @@ export default function Home() {
           {portfolio.contacts.map((item) => (
             <li key={item.href}>
               <ExtLink href={item.href}>{item.label}</ExtLink>
+              {item.href.startsWith("mailto:") ? (
+                <button
+                  type="button"
+                  className="copy no-print"
+                  onClick={async () => {
+                    try {
+                      await navigator.clipboard.writeText(portfolio.email);
+                      showToast("Email copied");
+                    } catch {
+                      showToast("Could not copy email");
+                    }
+                  }}
+                >
+                  Copy
+                </button>
+              ) : null}
             </li>
           ))}
         </ul>
       </header>
 
-      <section id="summary" aria-labelledby="summary-heading">
+      <section id="summary" className="reveal" aria-labelledby="summary-heading">
         <h2 id="summary-heading">Summary</h2>
         <p>{portfolio.summary}</p>
       </section>
 
-      <section id="experience" aria-labelledby="experience-heading">
+      <section id="experience" className="reveal stack" aria-labelledby="experience-heading">
         <h2 id="experience-heading">Experience</h2>
-        <article className="item">
+        <Row href={portfolio.experience.log.href} index={0}>
           <header className="item-head">
             <div>
-              <h3>{portfolio.experience.title}</h3>
+              <h3>
+                <a href={portfolio.experience.log.href} {...anchorProps(portfolio.experience.log.href)}>
+                  {portfolio.experience.title}
+                </a>
+              </h3>
               <p className="org">
                 <ExtLink href={portfolio.experience.companyUrl}>{portfolio.experience.company}</ExtLink>
                 <span aria-hidden="true"> · </span>
@@ -98,24 +158,35 @@ export default function Home() {
             ))}
           </ul>
           <Links links={[portfolio.experience.log]} />
-        </article>
+        </Row>
       </section>
 
-      <section id="projects" aria-labelledby="projects-heading">
+      <section id="projects" className="reveal stack" aria-labelledby="projects-heading">
         <h2 id="projects-heading">Projects</h2>
-        {portfolio.projects.map((project) => (
-          <article className="item" key={project.title}>
-            <h3>{project.title}</h3>
-            <p className="org">{project.context}</p>
-            <ul className="points">
-              {project.points.map((point) => (
-                <li key={point}>{point}</li>
-              ))}
-            </ul>
-            <Chips items={project.tags} />
-            <Links links={project.links} />
-          </article>
-        ))}
+        {portfolio.projects.map((project, index) => {
+          const main = primaryLink(project.links);
+          return (
+            <Row key={project.title} href={main?.href} index={index}>
+              <h3>
+                {main ? (
+                  <a href={main.href} {...anchorProps(main.href)}>
+                    {project.title}
+                  </a>
+                ) : (
+                  project.title
+                )}
+              </h3>
+              <p className="org">{project.context}</p>
+              <ul className="points">
+                {project.points.map((point) => (
+                  <li key={point}>{point}</li>
+                ))}
+              </ul>
+              <Chips items={project.tags} />
+              <Links links={project.links} />
+            </Row>
+          );
+        })}
         {showPlaceholders ? (
           <div className="todo">
             <p>
@@ -133,7 +204,7 @@ export default function Home() {
         ) : null}
       </section>
 
-      <section id="education" aria-labelledby="education-heading">
+      <section id="education" className="reveal" aria-labelledby="education-heading">
         <h2 id="education-heading">Education</h2>
         {portfolio.education.map((item) => (
           <article className="item" key={item.title}>
@@ -150,7 +221,7 @@ export default function Home() {
         ))}
       </section>
 
-      <section id="skills" aria-labelledby="skills-heading">
+      <section id="skills" className="reveal" aria-labelledby="skills-heading">
         <h2 id="skills-heading">Skills</h2>
         <div className="skill-list">
           {portfolio.skills.map((group) => (
