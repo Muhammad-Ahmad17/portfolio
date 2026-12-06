@@ -19,10 +19,32 @@ export function useTheme() {
     applyTheme(theme);
   }, [theme]);
 
-  function toggle() {
+  function toggle(origin?: { clientX: number; clientY: number }) {
     const next: Theme = theme === "dark" ? "light" : "dark";
-    localStorage.setItem("theme", next);
-    setTheme(next);
+    const commit = () => {
+      localStorage.setItem("theme", next);
+      applyTheme(next);
+      setTheme(next);
+    };
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const start = document.startViewTransition?.bind(document);
+    if (reduce || !start || !origin) {
+      commit();
+      return;
+    }
+    const { clientX: x, clientY: y } = origin;
+    const end = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));
+    const transition = start(commit);
+    transition.ready
+      .then(() => {
+        document.documentElement.animate(
+          {
+            clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${end}px at ${x}px ${y}px)`],
+          },
+          { duration: 480, easing: "ease-out", pseudoElement: "::view-transition-new(root)" },
+        );
+      })
+      .catch(() => {});
   }
 
   return { theme, toggle };
