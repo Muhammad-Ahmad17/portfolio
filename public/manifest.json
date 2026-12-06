@@ -1,11 +1,11 @@
 {
   "name": "Muhammad Ahmad - Portfolio",
   "short_name": "MA Portfolio",
-  "description": "Computer engineer and freelance software engineer.",
+  "description": "Computer engineering student in Lahore, seeking a junior software engineering role.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#FAF0CA",
-  "theme_color": "#0D3B66",
+  "background_color": "#f7f6f3",
+  "theme_color": "#f7f6f3",
   "icons": [
     { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
     { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" },
