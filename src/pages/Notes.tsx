@@ -8,7 +8,7 @@ export default function Notes() {
   return (
     <Shell>
       <h1>Notes</h1>
-      <p className="role">Short write-ups already published on this site.</p>
+      <p className="loc">Short write-ups already published on this site.</p>
       <NotesList />
     </Shell>
   );

@@ -3,24 +3,25 @@ import { freelance } from "./freelance";
 import { person } from "./person";
 
 /**
- * Public page copy. Every fact is already in this repo
- * (src/data, or public/cv/Muhammad_Ahmad_Resume_DevOps.tex).
- * Nothing here is inferred from the job search.
+ * Web résumé copy. Every fact is already in this repo
+ * (src/data, or the two résumé TeX files in public/cv).
+ *
+ * Empty sections and owner notes stay in source. The live page hides them
+ * while this flag is false.
  */
+export const showPlaceholders = false;
 
 export type PortfolioLink = { label: string; href: string };
 
-export type PortfolioProject = {
+export type ResumeProject = {
   title: string;
   context: string;
-  summary: string;
+  points: readonly string[];
   tags: readonly string[];
   links: readonly PortfolioLink[];
 };
 
-const [smartRoom, cancer, cicd, shop, serverless] = academic.projects;
-
-/** Checked 2026-12-06: these recorded live URLs respond 404, so they are not shown as working demos. */
+/** Checked 2026-12-06: these recorded live URLs respond 404, so they are not linked. */
 export const offlineLiveUrls = [
   "https://cicd.aahmad.tech/",
   "http://user-processing-system-ahmad.s3-website-us-east-1.amazonaws.com/",
@@ -32,31 +33,36 @@ function publishedLinks(links: readonly PortfolioLink[]): PortfolioLink[] {
   return links.filter((link) => !offline.has(link.href));
 }
 
+const [smartRoom, cancer, cicd, shop, serverless] = academic.projects;
+
 export const portfolio = {
   name: person.name,
-  location: person.location,
   email: person.email,
   phone: person.phone,
   phoneHref: person.phoneHref,
-  roleLine: "Seeking a junior software engineering role",
-  bio: "I am in the seventh semester of a Bachelor of Computer Engineering at COMSATS University Islamabad, Lahore Campus (2023–2027, CGPA 3.54 / 4.0). The work so far is backends, REST APIs, cloud deploys, and a client storefront, plus embedded systems from the degree. In July and August 2025 I interned as a backend engineer at Innovative Saudia.",
+  location: person.location,
+  title: "Computer engineering student",
+  focus: "Backend and DevOps",
+  seeking: "Seeking a junior software engineering role",
+  // Objective from public/cv/Muhammad_Ahmad_Resume_DevOps.tex
+  summary:
+    "Computer Engineering student at COMSATS University with broad exposure across backend development, DevOps and cloud technologies. Eager to join an engineering team to actually build, get real feedback, and develop genuine expertise through hands-on work.",
+  resumePdf: "/cv/Muhammad_Ahmad_Resume_DevOps.pdf",
+  generalPdf: person.resume,
   contacts: [
     { label: person.email, href: `mailto:${person.email}` },
     { label: person.phone, href: person.phoneHref },
     { label: "GitHub", href: person.social.github },
     { label: "LinkedIn", href: person.social.linkedin },
     { label: "LeetCode", href: person.social.leetcode },
-    { label: "Resume", href: person.resume },
-    { label: "DevOps resume", href: "/cv/Muhammad_Ahmad_Resume_DevOps.pdf" },
   ] satisfies readonly PortfolioLink[],
-  education: academic.education,
   experience: {
     title: freelance.experience.title,
     company: freelance.experience.company,
     companyUrl: freelance.experience.companyUrl,
     place: freelance.experience.place,
     period: freelance.experience.period,
-    log: freelance.experience.log,
+    log: { label: "Daily progress log", href: freelance.experience.log },
     // Bullets from public/cv/Muhammad_Ahmad_Resume_DevOps.tex
     points: [
       "Learned backend and DevOps fundamentals: Linux, Docker, Git workflows, and cloud basics.",
@@ -67,81 +73,112 @@ export const portfolio = {
   },
   projects: [
     {
-      title: cicd.title,
+      title: "Full-stack CRUD app with automated CI/CD and Docker",
       context: cicd.domain,
-      summary: cicd.summary,
+      points: [
+        "Built a DevOps-first app: every git push builds a Docker image, pushes it to a registry, and deploys to Oracle Cloud over SSH with no manual steps.",
+        "Served the app behind Nginx on a custom domain, using the same Docker setup locally and in production.",
+      ],
       tags: cicd.tags,
       links: publishedLinks(cicd.links),
     },
     {
-      title: shop.title,
+      title: "Multi-buyer and vendor e-commerce platform",
       context: shop.domain,
-      summary: shop.summary,
+      points: [
+        "Built a full-stack e-commerce app with multi-role support (Buyer, Vendor) using 3-tier architecture.",
+        "Implemented authentication, order management, and REST APIs with Node.js and Express.js.",
+      ],
       tags: shop.tags,
       links: publishedLinks(shop.links),
     },
     {
       title: freelance.project.title,
       context: freelance.project.kind,
-      summary: freelance.project.summary,
+      points: freelance.project.points,
       tags: freelance.project.tags,
       links: freelance.project.links,
     },
     {
-      title: serverless.title,
+      title: "Serverless user processing system",
       context: serverless.domain,
-      summary: serverless.summary,
+      points: [
+        "Developed a React frontend with a serverless backend using AWS Lambda triggered by API Gateway.",
+        "Integrated DynamoDB for data storage and hosted on S3 as a static website.",
+      ],
       tags: serverless.tags,
       links: publishedLinks(serverless.links),
     },
     {
-      title: cancer.title,
+      title: "Cancer-cell imaging pipeline",
       context: cancer.domain,
-      summary: cancer.summary,
+      points: [
+        "Developed a distributed event-driven microservices application for detection and analysis of cancer cells in medical images.",
+        "Built the complete end-to-end pipeline including image upload, preprocessing, deep learning inference, and result processing, fully containerized with Docker.",
+        "Integrated Ollama LLM on cloud and built an AI chatbot for interactive medical image analysis and query support.",
+      ],
       tags: cancer.tags,
       links: publishedLinks(cancer.links),
     },
     {
-      title: "IntelliSafe — Real-Time Site Safety System",
+      title: "IntelliSafe — Real-time site safety system",
       context: "Final year project, in progress",
-      summary:
+      points: [
         "A real-time workplace monitor: an edge camera detects workers, missing helmet or vest, and hazards (fire, smoke, spill), then streams those events over MQTT into Redis for live alerts and a dashboard.",
+      ],
       tags: ["Edge vision", "MQTT", "Redis Streams", "Docker Compose", "Python"],
       links: [{ label: "Source", href: "https://github.com/Muhammad-Ahmad17/fyp" }],
     },
     {
       title: smartRoom.title,
       context: smartRoom.domain,
-      summary: smartRoom.summary,
+      points: [
+        "RFID entry, motion from an IR sensor and an accelerometer, temperature from an LM35, lights, a fan, an LCD, and a buzzer.",
+        "Written in C against the HAL, with the sensors fused in real time on I2C, SPI, ADC, and DMA.",
+      ],
       tags: smartRoom.tags,
       links: publishedLinks(smartRoom.links),
     },
     {
-      title: "Sakura Corporation Network Design",
+      title: "Sakura Corporation network design",
       context: "Coursework · network design",
-      summary:
-        "Designed a multi-site network in Cisco Packet Tracer: headquarters and two branches, with VLANs, trunks, and point-to-point WAN links. Wrote Cisco IOS configs for routers and switches: subnetting, OSPF area 0, and a default route toward the ISP.",
+      points: [
+        "Designed a multi-site network in Cisco Packet Tracer: headquarters and two branches, with VLANs, trunks, and point-to-point WAN links.",
+        "Wrote Cisco IOS configs for routers and switches: subnetting, OSPF area 0, and a default route toward the ISP.",
+      ],
       tags: ["Cisco Packet Tracer", "OSPF", "VLANs", "subnetting"],
       links: [{ label: "Source", href: "https://github.com/Muhammad-Ahmad17/sakura-corporation-network-design" }],
     },
-  ] satisfies PortfolioProject[],
+  ] satisfies ResumeProject[],
+  education: academic.education,
   skills: [
-    { label: "Languages", text: "C, C++, JavaScript, Python, SQL, VHDL" },
-    { label: "Frontend", text: "React" },
+    { label: "Languages", items: ["C", "C++", "JavaScript", "Python", "SQL", "VHDL"] },
+    { label: "Frontend", items: ["React"] },
     {
       label: "Backend",
-      text: "Node.js, Express, REST APIs, PostgreSQL, SQL Server, MongoDB (practicing), Redis, Kafka, Nginx",
+      items: ["Node.js", "Express", "REST APIs", "PostgreSQL", "SQL Server", "MongoDB (practicing)", "Redis", "Kafka"],
     },
     {
       label: "Cloud and delivery",
-      text: "Linux (Bash, SSH, permissions, systemd, logs), Git, Docker, Docker Compose, GitHub Actions, AWS (EC2, Lambda, S3, DynamoDB, API Gateway), Oracle Cloud",
+      items: [
+        "Linux",
+        "Git",
+        "Docker",
+        "Docker Compose",
+        "GitHub Actions",
+        "Nginx",
+        "AWS",
+        "Oracle Cloud",
+        "MQTT",
+        "Redis Streams",
+      ],
     },
     {
       label: "Hardware",
-      text: "STM32, ESP32, Jetson Nano, FPGA (VHDL), embedded systems, I2C, SPI, ADC, DMA",
+      items: ["STM32", "ESP32", "Jetson Nano", "FPGA (VHDL)", "Embedded systems", "I2C, SPI, ADC, DMA"],
     },
-    { label: "Networking", text: "VLANs, OSPF, subnetting, Cisco IOS (Packet Tracer)" },
-    { label: "Learning", text: "Terraform, Kubernetes (fundamentals)" },
-    { label: "Tools", text: "VS Code, Cursor, GitHub Copilot, LaTeX" },
+    { label: "Networking", items: ["VLANs", "OSPF", "Subnetting", "Cisco IOS (Packet Tracer)"] },
+    { label: "Learning", items: ["Terraform", "Kubernetes (fundamentals)"] },
+    { label: "Tools", items: ["VS Code", "Cursor", "GitHub Copilot", "LaTeX"] },
   ],
 } as const;

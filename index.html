@@ -13,20 +13,20 @@
           : (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
         document.documentElement.setAttribute("data-theme", theme);
         var meta = document.querySelector('meta[name="theme-color"]');
-        if (meta) meta.setAttribute("content", theme === "dark" ? "#141311" : "#f7f6f3");
+        if (meta) meta.setAttribute("content", theme === "dark" ? "#121a2c" : "#f3e6d4");
       } catch (e) {}
     })();
   </script>
 
   <link rel="manifest" href="/manifest.json" />
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="icon" type="image/png" href="/favicon-32.png" sizes="32x32" />
   <link rel="icon" type="image/x-icon" href="/favicon.ico" sizes="48x48" />
   <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-  <meta name="theme-color" content="#f7f6f3" />
+  <meta name="theme-color" content="#f3e6d4" />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Literata:opsz,wght@7..72,560;7..72,650&display=swap" rel="stylesheet" />
 
   <title>Muhammad Ahmad — junior software engineer</title>
   <meta name="title" content="Muhammad Ahmad — junior software engineer" />
@@ -45,14 +45,18 @@
   <meta property="og:title" content="Muhammad Ahmad — junior software engineer" />
   <meta property="og:description"
     content="Computer engineering student in Lahore, seeking a junior software engineering role." />
+  <meta property="og:image" content="https://aahmad.tech/og-image.jpg" />
+  <meta property="og:image:alt" content="Muhammad Ahmad" />
   <meta property="og:locale" content="en_US" />
   <meta property="og:site_name" content="Muhammad Ahmad" />
 
-  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:url" content="https://aahmad.tech/" />
   <meta name="twitter:title" content="Muhammad Ahmad — junior software engineer" />
   <meta name="twitter:description"
     content="Computer engineering student in Lahore, seeking a junior software engineering role." />
+  <meta name="twitter:image" content="https://aahmad.tech/og-image.jpg" />
+  <meta name="twitter:image:alt" content="Muhammad Ahmad" />
 
   <link rel="canonical" href="https://aahmad.tech/" />
 
@@ -62,6 +66,7 @@
     "@type": "Person",
     "name": "Muhammad Ahmad",
     "url": "https://aahmad.tech",
+    "image": "https://aahmad.tech/og-image.jpg",
     "jobTitle": "Computer Engineering Student",
     "alumniOf": {
       "@type": "EducationalOrganization",
