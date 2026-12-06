@@ -1,6 +1,6 @@
 # Muhammad Ahmad — portfolio
 
-A single-page academic homepage for a junior software engineering search, plus a short notes section. The previous design is preserved on the branch `archive/portfolio-v1`.
+A one-page web résumé for a junior software engineering search, plus a short notes section. The previous animated site is preserved on `archive/portfolio-v1`. Empty placeholders stay in source behind `showPlaceholders` in `src/data/portfolio.ts` and are hidden on the live page.
 
 ## Stack
 

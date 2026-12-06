@@ -1,42 +1,147 @@
 import { ExtLink } from "@/components/ExtLink";
-import { NotesList } from "@/components/NotesList";
 import { Shell } from "@/components/Shell";
-import { offlineLiveUrls, portfolio } from "@/data/portfolio";
+import { offlineLiveUrls, portfolio, showPlaceholders, type PortfolioLink } from "@/data/portfolio";
 import { usePageTitle } from "@/hooks/usePageTitle";
+import { useTheme } from "@/theme/useTheme";
+
+function Links({ links }: { links: readonly PortfolioLink[] }) {
+  if (links.length === 0) return null;
+  return (
+    <p className="links">
+      {links.map((link) => (
+        <ExtLink key={link.href} href={link.href}>
+          {link.label}
+        </ExtLink>
+      ))}
+    </p>
+  );
+}
+
+function Chips({ items }: { items: readonly string[] }) {
+  return (
+    <ul className="chips">
+      {items.map((item) => (
+        <li key={item}>{item}</li>
+      ))}
+    </ul>
+  );
+}
 
 export default function Home() {
-  usePageTitle(`${portfolio.name} — junior software engineer`);
+  usePageTitle(`${portfolio.name} — résumé`);
+  const { theme, toggle } = useTheme();
 
   return (
     <Shell>
-      <header className="intro">
-        <h1>{portfolio.name}</h1>
-        <p className="role">
-          <span>{portfolio.roleLine}</span>
-          <span className="place">{portfolio.location}</span>
-        </p>
-        <p>{portfolio.bio}</p>
+      <header className="resume-head">
+        <div>
+          <h1>{portfolio.name}</h1>
+          <p className="title">
+            <span>{portfolio.title}</span>
+            <span>{portfolio.focus}</span>
+          </p>
+          <p className="loc">
+            <span>{portfolio.location}</span>
+            <span>{portfolio.seeking}</span>
+          </p>
+        </div>
+        <div className="head-actions">
+          <button type="button" className="theme no-print" onClick={toggle} aria-pressed={theme === "dark"}>
+            {theme === "dark" ? "Light mode" : "Dark mode"}
+          </button>
+          <a className="download" href={portfolio.resumePdf}>
+            Download résumé
+          </a>
+          <a className="quiet" href={portfolio.generalPdf}>
+            General résumé
+          </a>
+        </div>
         <ul className="contacts" id="contact">
           {portfolio.contacts.map((item) => (
-            <li key={item.label}>
+            <li key={item.href}>
               <ExtLink href={item.href}>{item.label}</ExtLink>
             </li>
           ))}
         </ul>
-        <p className="todo">
-          <strong>TODO:</strong> No photo is stored in this repository. Add a headshot here when you have one.
-        </p>
+        {showPlaceholders ? (
+          <p className="todo">
+            <strong>TODO:</strong> No photo is stored in this repository. Add a headshot here when you have one.
+          </p>
+        ) : null}
       </header>
+
+      <section id="summary" aria-labelledby="summary-heading">
+        <h2 id="summary-heading">Summary</h2>
+        <p>{portfolio.summary}</p>
+      </section>
+
+      <section id="experience" aria-labelledby="experience-heading">
+        <h2 id="experience-heading">Experience</h2>
+        <article className="item">
+          <header className="item-head">
+            <div>
+              <h3>{portfolio.experience.title}</h3>
+              <p className="org">
+                <ExtLink href={portfolio.experience.companyUrl}>{portfolio.experience.company}</ExtLink>
+                <span aria-hidden="true"> · </span>
+                {portfolio.experience.place}
+              </p>
+            </div>
+            <p className="when">{portfolio.experience.period}</p>
+          </header>
+          <ul className="points">
+            {portfolio.experience.points.map((point) => (
+              <li key={point}>{point}</li>
+            ))}
+          </ul>
+          <Links links={[portfolio.experience.log]} />
+        </article>
+      </section>
+
+      <section id="projects" aria-labelledby="projects-heading">
+        <h2 id="projects-heading">Projects</h2>
+        {portfolio.projects.map((project) => (
+          <article className="item" key={project.title}>
+            <h3>{project.title}</h3>
+            <p className="org">{project.context}</p>
+            <ul className="points">
+              {project.points.map((point) => (
+                <li key={point}>{point}</li>
+              ))}
+            </ul>
+            <Chips items={project.tags} />
+            <Links links={project.links} />
+          </article>
+        ))}
+        {showPlaceholders ? (
+          <div className="todo">
+            <p>
+              <strong>TODO:</strong> These recorded live URLs responded 404 when checked, so they are not linked above.
+              Link them again if the demos are back up.
+            </p>
+            <ul>
+              {offlineLiveUrls.map((url) => (
+                <li key={url}>
+                  <ExtLink href={url}>{url}</ExtLink>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
+      </section>
 
       <section id="education" aria-labelledby="education-heading">
         <h2 id="education-heading">Education</h2>
         {portfolio.education.map((item) => (
-          <article className="entry" key={item.title}>
-            <h3>{item.title}</h3>
-            <p className="meta">
-              {item.place} · {item.period}
-            </p>
-            <p className="meta">{item.meta}</p>
+          <article className="item" key={item.title}>
+            <header className="item-head">
+              <div>
+                <h3>{item.title}</h3>
+                <p className="org">{item.place}</p>
+              </div>
+              <p className="when">{item.period}</p>
+            </header>
+            <p className="detail">{item.meta}</p>
             <p>{item.text}</p>
           </article>
         ))}
@@ -44,88 +149,31 @@ export default function Home() {
 
       <section id="skills" aria-labelledby="skills-heading">
         <h2 id="skills-heading">Skills</h2>
-        <dl className="skills">
+        <div className="skill-list">
           {portfolio.skills.map((group) => (
-            <div key={group.label}>
-              <dt>{group.label}</dt>
-              <dd>{group.text}</dd>
+            <div className="skill-row" key={group.label}>
+              <h3>{group.label}</h3>
+              <Chips items={group.items} />
             </div>
           ))}
-        </dl>
-        <p className="todo">
-          <strong>TODO:</strong> C# and .NET are not documented anywhere in this repository. Add coursework, projects, or
-          a familiarity note here if you want them listed.
-        </p>
-      </section>
-
-      <section id="projects" aria-labelledby="projects-heading">
-        <h2 id="projects-heading">Projects</h2>
-        {portfolio.projects.map((project) => (
-          <article className="entry" key={project.title}>
-            <h3>{project.title}</h3>
-            <p className="meta">{project.context}</p>
-            <p>{project.summary}</p>
-            <p className="tags">{project.tags.join(" · ")}</p>
-            {project.links.length > 0 ? (
-              <p className="links">
-                {project.links.map((link) => (
-                  <ExtLink key={link.href} href={link.href}>
-                    {link.label}
-                  </ExtLink>
-                ))}
-              </p>
-            ) : null}
-          </article>
-        ))}
-        <div className="todo">
-          <p>
-            <strong>TODO:</strong> These recorded live URLs responded 404 when checked, so they are not linked above.
-            Link them again if the demos are back up.
-          </p>
-          <ul>
-            {offlineLiveUrls.map((url) => (
-              <li key={url}>
-                <ExtLink href={url}>{url}</ExtLink>
-              </li>
-            ))}
-          </ul>
         </div>
-      </section>
-
-      <section id="experience" aria-labelledby="experience-heading">
-        <h2 id="experience-heading">Experience</h2>
-        <article className="entry">
-          <h3>{portfolio.experience.title}</h3>
-          <p className="meta">
-            <ExtLink href={portfolio.experience.companyUrl}>{portfolio.experience.company}</ExtLink>
-            {" · "}
-            {portfolio.experience.place}
-            {" · "}
-            {portfolio.experience.period}
+        {showPlaceholders ? (
+          <p className="todo">
+            <strong>TODO:</strong> C# and .NET are not documented anywhere in this repository. Add coursework, projects, or
+            a familiarity note here if you want them listed.
           </p>
-          <ul>
-            {portfolio.experience.points.map((point) => (
-              <li key={point}>{point}</li>
-            ))}
-          </ul>
-          <p className="links">
-            <ExtLink href={portfolio.experience.log}>Daily progress log</ExtLink>
+        ) : null}
+      </section>
+
+      {showPlaceholders ? (
+        <section id="achievements" aria-labelledby="achievements-heading">
+          <h2 id="achievements-heading">Certifications</h2>
+          <p className="todo">
+            <strong>TODO:</strong> No certifications, awards, or extra test scores are recorded in this repository. Add the
+            name, issuer, and date for each one you want listed.
           </p>
-        </article>
-      </section>
-
-      <section id="notes" aria-labelledby="notes-heading">
-        <h2 id="notes-heading">Notes</h2>
-        <NotesList />
-      </section>
-
-      <section id="achievements" aria-labelledby="achievements-heading">
-        <h2 id="achievements-heading">Achievements and certifications</h2>
-        <p className="todo">
-          <strong>TODO:</strong> No certifications, awards, or extra test scores are recorded in this repository. Add the
-          name, issuer, and date for each one you want listed.
-        </p>
-      </section>
+        </section>
+      ) : null}
     </Shell>
   );
 }
