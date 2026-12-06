@@ -34,7 +34,15 @@ export default function Home() {
   return (
     <Shell>
       <header className="resume-head">
-        <div>
+        <img
+          className="portrait"
+          src="/images/ahmad-avatar-300.webp"
+          srcSet="/images/ahmad-avatar-300.webp 1x, /images/ahmad-avatar-600.webp 2x"
+          width={144}
+          height={144}
+          alt="Muhammad Ahmad"
+        />
+        <div className="identity">
           <h1>{portfolio.name}</h1>
           <p className="title">
             <span>{portfolio.title}</span>
@@ -63,11 +71,6 @@ export default function Home() {
             </li>
           ))}
         </ul>
-        {showPlaceholders ? (
-          <p className="todo">
-            <strong>TODO:</strong> No photo is stored in this repository. Add a headshot here when you have one.
-          </p>
-        ) : null}
       </header>
 
       <section id="summary" aria-labelledby="summary-heading">

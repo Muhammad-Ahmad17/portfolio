@@ -9,7 +9,7 @@ function readTheme(): Theme {
 function applyTheme(theme: Theme) {
   document.documentElement.setAttribute("data-theme", theme);
   const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.setAttribute("content", theme === "dark" ? "#10151c" : "#f3f5f8");
+  if (meta) meta.setAttribute("content", theme === "dark" ? "#121a2c" : "#f3e6d4");
 }
 
 export function useTheme() {
