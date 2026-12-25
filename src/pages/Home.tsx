@@ -1,8 +1,12 @@
 import { ExtLink } from "@/components/ExtLink";
 import { showToast } from "@/lib/toast";
+import { Icon, type IconName } from "@/components/Icon";
 import { Shell } from "@/components/Shell";
+import { feed } from "@/data/feed";
+import { Link } from "react-router-dom";
 import { offlineLiveUrls, portfolio, showPlaceholders, type PortfolioLink } from "@/data/portfolio";
 import type { ReactNode } from "react";
+import { formatDate } from "@/lib/formatDate";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { useTheme } from "@/theme/useTheme";
 
@@ -47,6 +51,15 @@ function Row({
       {children}
       {href ? <span className="arrow" aria-hidden="true" /> : null}
     </article>
+  );
+}
+
+function Heading({ id, icon, children }: { id: string; icon: IconName; children: ReactNode }) {
+  return (
+    <h2 id={id}>
+      <Icon name={icon} />
+      {children}
+    </h2>
   );
 }
 
@@ -130,12 +143,12 @@ export default function Home() {
       </header>
 
       <section id="summary" className="reveal" aria-labelledby="summary-heading">
-        <h2 id="summary-heading">Summary</h2>
+        <Heading id="summary-heading" icon="user">Summary</Heading>
         <p>{portfolio.summary}</p>
       </section>
 
       <section id="experience" className="reveal stack" aria-labelledby="experience-heading">
-        <h2 id="experience-heading">Experience</h2>
+        <Heading id="experience-heading" icon="briefcase">Experience</Heading>
         <Row href={portfolio.experience.log.href} index={0}>
           <header className="item-head">
             <div>
@@ -162,7 +175,7 @@ export default function Home() {
       </section>
 
       <section id="projects" className="reveal stack" aria-labelledby="projects-heading">
-        <h2 id="projects-heading">Projects</h2>
+        <Heading id="projects-heading" icon="layers">Projects</Heading>
         {portfolio.projects.map((project, index) => {
           const main = primaryLink(project.links);
           return (
@@ -204,8 +217,25 @@ export default function Home() {
         ) : null}
       </section>
 
+      <section id="latest" className="reveal" aria-labelledby="latest-heading">
+        <Heading id="latest-heading" icon="feed">
+          From the feed
+        </Heading>
+        <article className="item teaser">
+          <Link className="stretch" to={`/feed#${feed[0].slug}`} tabIndex={-1} aria-hidden="true" />
+          <p className="when">{formatDate(feed[0].date)}</p>
+          <p>{feed[0].paragraphs[0]}</p>
+          <Chips items={feed[0].tags.slice(0, 5)} />
+          <p className="links">
+            <Link to="/feed">
+              Read the feed <Icon name="arrow" className="icon inline" />
+            </Link>
+          </p>
+        </article>
+      </section>
+
       <section id="education" className="reveal" aria-labelledby="education-heading">
-        <h2 id="education-heading">Education</h2>
+        <Heading id="education-heading" icon="cap">Education</Heading>
         {portfolio.education.map((item) => (
           <article className="item" key={item.title}>
             <header className="item-head">
@@ -222,7 +252,7 @@ export default function Home() {
       </section>
 
       <section id="skills" className="reveal" aria-labelledby="skills-heading">
-        <h2 id="skills-heading">Skills</h2>
+        <Heading id="skills-heading" icon="terminal">Skills</Heading>
         <div className="skill-list">
           {portfolio.skills.map((group) => (
             <div className="skill-row" key={group.label}>

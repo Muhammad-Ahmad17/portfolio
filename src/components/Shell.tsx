@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { Link, useLocation } from "react-router-dom";
+import { Icon } from "@/components/Icon";
 import { Interact } from "@/components/Interact";
 import { portfolio } from "@/data/portfolio";
 import { useTheme } from "@/theme/useTheme";
@@ -49,6 +50,11 @@ export function Shell({ children }: { children: ReactNode }) {
           <Link to="/feed">Feed</Link>
           {" · "}
           <Link to="/notes">Notes</Link>
+        </p>
+        <p>
+          <a className="to-top" href="#content" onClick={(e) => { e.preventDefault(); window.scrollTo({ top: 0, behavior: "smooth" }); }}>
+            <Icon name="up" className="icon inline" /> Back to top
+          </a>
         </p>
       </footer>
     </>

@@ -1211,3 +1211,128 @@ section[id] {
   text-align: center;
   font-size: 0.9rem;
 }
+
+/* Detailing: section icons, an accent tick on each heading, a live status dot, and themed browser surfaces. */
+.icon {
+  flex: none;
+  width: 1.15em;
+  height: 1.15em;
+  color: var(--accent);
+}
+
+.icon.inline {
+  width: 1em;
+  height: 1em;
+  vertical-align: -0.14em;
+}
+
+h2 {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+h2::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -1px;
+  width: 3rem;
+  height: 2px;
+  background: var(--accent);
+}
+
+.loc span:last-child::before {
+  content: "";
+  display: inline-block;
+  width: 0.5rem;
+  height: 0.5rem;
+  margin-right: 0.5rem;
+  border-radius: 50%;
+  background: var(--accent);
+  vertical-align: 0.05em;
+}
+
+.points li::marker {
+  color: var(--accent);
+}
+
+input,
+textarea {
+  caret-color: var(--accent);
+}
+
+.teaser {
+  padding-right: 1.6rem;
+}
+
+.teaser .when {
+  margin: 0.35rem 0 0;
+}
+
+.teaser > p:not(.when):not(.links) {
+  max-width: 62ch;
+}
+
+.to-top {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 2.5rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .loc span:last-child::before {
+    animation: ping 2.4s ease-out infinite;
+  }
+
+  html.motion .reveal > h2::after {
+    width: 0;
+    transition: width 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.2s;
+  }
+
+  html.motion .reveal.is-in > h2::after {
+    width: 3rem;
+  }
+
+  .stack .item:hover h3 a,
+  .teaser:hover .links a {
+    color: var(--accent);
+  }
+
+  .teaser .links .icon {
+    transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .teaser:hover .links .icon {
+    transform: translateX(3px);
+  }
+}
+
+@keyframes ping {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 55%, transparent);
+  }
+  70%,
+  100% {
+    box-shadow: 0 0 0 0.45rem transparent;
+  }
+}
+
+@media print {
+  .icon,
+  h2::after {
+    display: none;
+  }
+}
+
+.prose h2 {
+  display: block;
+}
+
+.prose h2::after {
+  display: none;
+}
