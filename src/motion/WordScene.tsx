@@ -1,6 +1,7 @@
 import { motion, useMotionValue, useTransform, type MotionValue } from "framer-motion";
 import type { Glyph } from "@/art/Glyphs";
 import { ScrollScene } from "./ScrollScene";
+import { useMediaQuery } from "./useMediaQuery";
 import { usePrefersReducedMotion } from "./usePrefersReducedMotion";
 import { cn } from "@/lib/utils";
 
@@ -32,8 +33,10 @@ export function WordScene({
   height,
 }: WordSceneProps) {
   const reduced = usePrefersReducedMotion();
+  // Phones get a plain stacked list: a pinned scene would be 600vh of scrolling on a small screen.
+  const compact = !useMediaQuery("(min-width: 768px)");
 
-  if (reduced) {
+  if (reduced || compact) {
     return (
       <section className={cn("px-6 py-16 md:px-10 lg:px-14", className)}>
         <div className="mx-auto grid max-w-[1400px] gap-14">

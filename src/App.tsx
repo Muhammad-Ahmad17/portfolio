@@ -4,6 +4,7 @@ import { SiteLayout } from "@/layouts/SiteLayout";
 import { CursorDot } from "@/motion/CursorDot";
 import About from "@/pages/About";
 import Contact from "@/pages/Contact";
+import Feed from "@/pages/Feed";
 import Home from "@/pages/Home";
 import NotFound from "@/pages/NotFound";
 import Services from "@/pages/Services";
@@ -28,6 +29,7 @@ const App = () => (
       <Route element={<SiteLayout />}>
         <Route path="/" element={<Home />} />
         <Route path="/work" element={<Work />} />
+        <Route path="/feed" element={<Feed />} />
         <Route path="/about" element={<About />} />
         <Route path="/services" element={<Services />} />
         <Route path="/contact" element={<Contact />} />

@@ -1,5 +1,6 @@
 import { motion, useScroll, useTransform } from "framer-motion";
 import { useRef } from "react";
+import { useMediaQuery } from "./useMediaQuery";
 import { usePrefersReducedMotion } from "./usePrefersReducedMotion";
 import { cn } from "@/lib/utils";
 
@@ -25,7 +26,10 @@ type CurtainSectionProps = {
  * The curtain is tied to scroll, so it lifts as the reader moves down.
  */
 export function CurtainSection({ children, curtain = "navy", className, id }: CurtainSectionProps) {
-  const reduced = usePrefersReducedMotion();
+  // No curtain on phones: tall sections keep it over the content for too long on small screens.
+  const prefersReduced = usePrefersReducedMotion();
+  const wide = useMediaQuery("(min-width: 768px)");
+  const reduced = prefersReduced || !wide;
   const ref = useRef<HTMLElement>(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "start 30%"] });
   const scaleY = useTransform(scrollYProgress, [0, 1], [1, 0]);

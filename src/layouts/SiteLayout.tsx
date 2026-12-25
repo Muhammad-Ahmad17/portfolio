@@ -8,6 +8,7 @@ import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 
 const items = [
   { to: "/work", label: "Work" },
+  { to: "/feed", label: "Feed" },
   { to: "/about", label: "About" },
   { to: "/services", label: "Services" },
   { to: "/notes", label: "Notes" },
@@ -72,7 +73,7 @@ export function SiteLayout() {
             </a>
             <button
               type="button"
-              className="font-mono text-[11px] uppercase tracking-[0.2em] md:hidden"
+              className="-mr-2 inline-flex min-h-11 items-center px-2 font-mono text-[11px] uppercase tracking-[0.2em] md:hidden"
               aria-expanded={open}
               onClick={() => setOpen((value) => !value)}
             >
@@ -82,14 +83,14 @@ export function SiteLayout() {
         </div>
 
         {open && (
-          <nav className={cn("absolute inset-x-0 top-full flex flex-col gap-4 border-b px-6 py-6 md:hidden", bar)} aria-label="Site">
+          <nav className={cn("absolute inset-x-0 top-full flex max-h-[calc(100dvh-4.25rem)] flex-col gap-1 overflow-y-auto border-b px-6 py-4 md:hidden", bar)} aria-label="Site">
             {items.map((item) => (
               <SiteLink key={item.to} item={item} pathname={pathname} />
             ))}
-            <a href={person.resume} download className="font-mono text-[11px] uppercase tracking-[0.2em]">
+            <a href={person.resume} download className="py-3 font-mono text-[11px] uppercase tracking-[0.2em]">
               Resume
             </a>
-            <a href={person.social.github} target="_blank" rel="noreferrer" className="font-mono text-[11px] uppercase tracking-[0.2em]">
+            <a href={person.social.github} target="_blank" rel="noreferrer" className="py-3 font-mono text-[11px] uppercase tracking-[0.2em]">
               GitHub ↗
             </a>
           </nav>
@@ -141,7 +142,7 @@ function SiteLink({ item, pathname }: { item: (typeof items)[number]; pathname: 
     <NavLink
       to={item.to}
       className={cn(
-        "relative inline-block px-3 py-1.5 font-mono text-[11px] uppercase tracking-[0.18em] transition-colors",
+        "relative inline-block px-3 py-1.5 max-md:-mx-3 max-md:py-3 font-mono text-[11px] uppercase tracking-[0.18em] transition-colors",
         hover,
         isActive && active
       )}
