@@ -1,4 +1,4 @@
-# Muhammad Ahmad — academic computer engineering and freelance software
+# Muhammad Ahmad — personal site
 
 User-agent: *
 Allow: /

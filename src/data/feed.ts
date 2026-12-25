@@ -1,10 +1,8 @@
-import type { ArtKind } from "./academic";
-
 export type FeedSlide = { title: string; text: string };
 
 export type FeedMedia =
   | { kind: "video"; src: string; type: string; caption: string }
-  | { kind: "slides"; art: ArtKind; slides: readonly FeedSlide[] };
+  | { kind: "slides"; slides: readonly FeedSlide[] };
 
 export type FeedLink = { label: string; href: string };
 
@@ -36,7 +34,6 @@ export const feed: readonly FeedPost[] = [
     tags: ["Kafka", "Redis", "TensorFlow", "OpenCV", "PostgreSQL", "Ollama", "Docker", "OracleCloud"],
     media: {
       kind: "slides",
-      art: "pipeline",
       slides: [
         { title: "1 · Upload", text: "The API stores the image and publishes an event. It returns immediately with a job id." },
         { title: "2 · Preprocess", text: "A worker consumes the event and cleans up the image with OpenCV: resize, normalize, filter." },
@@ -66,7 +63,6 @@ export const feed: readonly FeedPost[] = [
       caption: "A push to main, built and deployed by GitHub Actions.",
     },
     links: [
-      { label: "Live", href: "https://cicd.aahmad.tech/" },
       { label: "Source", href: "https://github.com/Muhammad-Ahmad17/root" },
       { label: "Read the note", href: "/notes/full-stack-cicd-docker-oracle-github-actions" },
     ],

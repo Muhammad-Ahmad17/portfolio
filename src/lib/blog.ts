@@ -19,7 +19,7 @@ export interface BlogPost {
 }
 
 // Import all markdown files directly from src/content/blogs
-const blogModules = import.meta.glob('/src/content/blogs/*.md', {
+const blogModules = import.meta.glob(['/src/content/blogs/*.md', '!/src/content/blogs/README.md', '!/src/content/blogs/sample-*.md'], {
     query: '?raw',
     import: 'default',
     eager: false
@@ -43,8 +43,9 @@ export async function loadBlogPosts(): Promise<BlogPost[]> {
                 // Extract slug from path
                 const fileName = path.split('/').pop()?.replace('.md', '') || '';
 
-                // Skip README
-                if (fileName === 'README') continue;
+                // Skip the folder README and sample-blog-1, which is a template
+                // (it tells the reader to clone https://github.com/your-repo/your-app.git).
+                if (fileName === 'README' || fileName.startsWith('sample-')) continue;
 
                 // Load the module content
                 const content = await loadModule() as string;
