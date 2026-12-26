@@ -53,7 +53,7 @@ export const feed: readonly FeedPost[] = [
       "A plain CRUD app, except that the deploy is the project: every git push builds a Docker image and ships it to Oracle Cloud with no manual step.",
       "Why: manual deploys fail in boring ways. A forgotten env var, a different Node version, a server that drifted from your laptop. I wanted one repeatable path from commit to production.",
       "How it works: on push, GitHub Actions builds the image, pushes it to a registry, then connects to the server and rolls out the new version. Nginx sits in front as a reverse proxy, Node and Express serve the API, PostgreSQL holds the data, and React is the UI.",
-      "I wrote up the full walkthrough in the notes. The recording below shows a push turning into a live deploy.",
+      "The recording below shows a push turning into a live deploy.",
     ],
     tags: ["GitHubActions", "Docker", "OracleCloud", "Nginx", "Node", "PostgreSQL", "React"],
     media: {
@@ -64,7 +64,6 @@ export const feed: readonly FeedPost[] = [
     },
     links: [
       { label: "Source", href: "https://github.com/Muhammad-Ahmad17/root" },
-      { label: "Read the note", href: "/notes/full-stack-cicd-docker-oracle-github-actions" },
     ],
   },
 ];

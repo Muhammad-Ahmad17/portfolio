@@ -1,6 +1,10 @@
+/*
+  Two accents, each in light and dark. Red is navy ink on lemon chiffon with a red accent.
+  Green is sampled from the portrait: navy kameez ink on the cream wall, with the teal sofa as the accent.
+  Dark is a neutral blue-black with warm cream text, so both accents sit on the same ground.
+*/
 :root {
   color-scheme: light;
-  /* Navy ink on lemon chiffon paper, with a red accent. */
   --bg: #faf0ca;
   --ink: #0d3b66;
   --heading: #0d3b66;
@@ -9,31 +13,47 @@
   --accent: #c8312b;
   --accent-hover: #0d3b66;
   --on-accent: #faf0ca;
-  --caramel: #ee6a60;
   --chip: #f5e6ac;
   --chip-hover: #f0d98a;
-  --ring: #c8312b;
   --code: #f3e5a8;
   --serif: Literata, "Iowan Old Style", Palatino, Georgia, serif;
   --sans: Figtree, "Segoe UI", system-ui, sans-serif;
   --mono: ui-monospace, "Cascadia Code", Menlo, Consolas, monospace;
 }
 
+:root[data-accent="green"] {
+  --bg: #f7e3c3;
+  --ink: #1b2744;
+  --heading: #141f2d;
+  --muted: #5a4d44;
+  --line: #e3cdae;
+  --accent: #2b6163;
+  --accent-hover: #141f2d;
+  --on-accent: #f7e3c3;
+  --chip: #eed6b0;
+  --chip-hover: #e6c99b;
+  --code: #ecd8b8;
+}
+
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --bg: #071f36;
-  --ink: #faf0ca;
-  --heading: #fcf8e8;
-  --muted: #cfc59a;
-  --line: #1f4266;
+  --bg: #14181f;
+  --ink: #ece3cf;
+  --heading: #f6eedd;
+  --muted: #a8a392;
+  --line: #2a313c;
   --accent: #ee6a60;
-  --accent-hover: #faf0ca;
-  --on-accent: #071f36;
-  --caramel: #ee6a60;
-  --chip: #0f3354;
-  --chip-hover: #174670;
-  --ring: #ee6a60;
-  --code: #0b2a47;
+  --accent-hover: #f6eedd;
+  --on-accent: #14181f;
+  --chip: #1f2631;
+  --chip-hover: #2a3341;
+  --code: #1a2029;
+}
+
+:root[data-theme="dark"][data-accent="green"] {
+  --accent: #7cc0b6;
+  --accent-hover: #f6eedd;
+  --on-accent: #14181f;
 }
 
 *,
@@ -97,13 +117,8 @@ body::before {
 }
 
 ::selection {
-  background: #c8312b;
-  color: #faf0ca;
-}
-
-:root[data-theme="dark"] ::selection {
-  background: #ee6a60;
-  color: #071f36;
+  background: var(--accent);
+  color: var(--on-accent);
 }
 
 .sr-only {
@@ -196,22 +211,13 @@ a:hover {
   position: relative;
 }
 
-.portrait-frame::after {
-  content: "";
-  position: absolute;
-  inset: -5px;
-  border-radius: inherit;
-  border: 1px solid transparent;
-  pointer-events: none;
-}
-
 .portrait {
   width: 100%;
   height: 100%;
   border-radius: inherit;
   object-fit: cover;
   object-position: center;
-  border: 2px solid var(--ring);
+  border: 2px solid var(--accent);
   background: var(--bg);
   display: block;
 }
@@ -668,8 +674,8 @@ h3 a:hover,
 }
 
 .copy:hover {
-  background: var(--caramel);
-  color: #071f36;
+  background: var(--accent);
+  color: var(--on-accent);
 }
 
 .item {
@@ -751,15 +757,6 @@ html.motion .reveal.is-in .skill-row {
 .chips li:hover {
   background: var(--chip-hover);
   color: var(--heading);
-}
-
-.portrait-frame:hover .portrait {
-  transform: rotate(-1.5deg) scale(1.03);
-}
-
-.portrait-frame:hover::after {
-  border-color: var(--caramel);
-  transform: rotate(4deg) scale(1.04);
 }
 
 .spotlight {
@@ -881,7 +878,6 @@ section[id] {
   html.motion .section-nav a,
   html.motion .arrow,
   html.motion .portrait,
-  html.motion .portrait-frame::after,
   html.motion .item,
   html.motion .chips li,
   html.motion .toast.show {
@@ -917,7 +913,6 @@ section[id] {
   .reveal > p,
   .reveal .skill-row,
   .portrait,
-  .portrait-frame::after,
   .arrow {
     transition: none;
     transform: none;
@@ -1102,7 +1097,7 @@ section[id] {
   display: block;
   width: 100%;
   aspect-ratio: 16 / 9;
-  background: #071f36;
+  background: #0b0f14;
 }
 
 .post-media figcaption {
@@ -1335,4 +1330,109 @@ textarea {
 
 .prose h2::after {
   display: none;
+}
+
+/* Arrow room on linked rows, so it never sits on the date or a long title. */
+.stack .item-head {
+  padding-right: 1.5rem;
+}
+
+.stack .item > h3 {
+  padding-right: 1.5rem;
+}
+
+/* Accent switcher (temporary: pick one, then the other is removed). */
+.accents {
+  display: inline-flex;
+  gap: 0.35rem;
+}
+
+.accents button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 2.25rem;
+  padding: 0.25rem 0.7rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.accents button::before {
+  content: "";
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 50%;
+  background: var(--swatch);
+}
+
+.accents button[aria-pressed="true"] {
+  border-color: var(--accent);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.accents button[data-accent="red"] {
+  --swatch: #c8312b;
+}
+
+.accents button[data-accent="green"] {
+  --swatch: #2b6163;
+}
+
+:root[data-theme="dark"] .accents button[data-accent="red"] {
+  --swatch: #ee6a60;
+}
+
+:root[data-theme="dark"] .accents button[data-accent="green"] {
+  --swatch: #7cc0b6;
+}
+
+.nav-current {
+  display: none;
+}
+
+/* Phones: no scrolling tab strip. The bar names the section you are in and holds the menu button. */
+@media (max-width: 640px) {
+  h1 {
+    font-size: 2rem;
+  }
+
+  .section-nav {
+    display: none;
+  }
+
+  .nav-current {
+    display: block;
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    color: var(--heading);
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .nav-bar {
+    min-height: 3rem;
+  }
+
+  .nav-bar .kicker {
+    min-height: 2.5rem;
+    padding: 0.3rem 0.9rem;
+    font-size: 0.9rem;
+    color: var(--heading);
+  }
+
+  .head-actions {
+    grid-column: 1 / -1;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-start;
+  }
 }

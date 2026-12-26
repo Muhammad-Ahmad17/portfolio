@@ -14,18 +14,6 @@ export default defineConfig(() => ({
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "./src"),
-      buffer: "buffer",
-    },
-  },
-  define: {
-    // Polyfill Buffer for gray-matter
-    global: "globalThis",
-  },
-  optimizeDeps: {
-    esbuildOptions: {
-      define: {
-        global: "globalThis",
-      },
     },
   },
 }));

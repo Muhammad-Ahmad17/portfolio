@@ -43,12 +43,11 @@ export const portfolio = {
   location: person.location,
   title: "Computer engineering student",
   focus: "Backend and DevOps",
-  seeking: "Seeking a junior software engineering role",
-  // Objective from public/cv/Muhammad_Ahmad_Resume_DevOps.tex
+  seeking: "Seeking a software engineering intern or trainee role",
+  // Objective from public/cv/Muhammad_Ahmad_Resume.pdf
   summary:
-    "Computer Engineering student at COMSATS University with broad exposure across backend development, DevOps and cloud technologies. Eager to join an engineering team to actually build, get real feedback, and develop genuine expertise through hands-on work.",
-  resumePdf: "/cv/Muhammad_Ahmad_Resume_DevOps.pdf",
-  generalPdf: person.resume,
+    "Computer Engineering student at COMSATS University (7th Semester, CGPA 3.54/4.0) seeking a Software Engineering Intern or Trainee role. Strong foundation in SDLC, programming logic, and problem-solving, with practical project experience in REST APIs, databases, cloud deployment, and containerized workflows.",
+  resumePdf: person.resume,
   contacts: [
     { label: person.email, href: `mailto:${person.email}` },
     { label: person.phone, href: person.phoneHref },
@@ -63,12 +62,11 @@ export const portfolio = {
     place: freelance.experience.place,
     period: freelance.experience.period,
     log: { label: "Daily progress log", href: freelance.experience.log },
-    // Bullets from public/cv/Muhammad_Ahmad_Resume_DevOps.tex
+    // Bullets from public/cv/Muhammad_Ahmad_Resume.pdf
     points: [
-      "Learned backend and DevOps fundamentals: Linux, Docker, Git workflows, and cloud basics.",
-      "Provisioned a first AWS EC2 instance and worked hands-on with S3.",
-      "Built a serverless user API: API Gateway invokes a Lambda function that reads records from DynamoDB.",
-      "Documented daily progress and learnings in a public GitHub log.",
+      "Built REST APIs with JavaScript, Node.js, Express.js, and MongoDB (Mongoose), adding JWT auth, bcrypt, and Joi validation.",
+      "Practiced Docker, Redis caching, cron jobs, and AWS fundamentals (EC2, S3, IAM, Lambda, API Gateway, DynamoDB).",
+      "Maintained structured daily engineering notes in a public GitHub repository for mentor code review.",
     ],
   },
   projects: [

@@ -1,23 +1,50 @@
 import { useEffect, useState } from "react";
 
 export type Theme = "light" | "dark";
+export type Accent = "red" | "green";
+
+const root = () => document.documentElement;
 
 function readTheme(): Theme {
-  return document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
+  return root().getAttribute("data-theme") === "dark" ? "dark" : "light";
+}
+
+function readAccent(): Accent {
+  return root().getAttribute("data-accent") === "green" ? "green" : "red";
+}
+
+function syncMeta() {
+  const meta = document.querySelector('meta[name="theme-color"]');
+  const bg = getComputedStyle(root()).getPropertyValue("--bg").trim();
+  if (meta && bg) meta.setAttribute("content", bg);
 }
 
 function applyTheme(theme: Theme) {
-  document.documentElement.setAttribute("data-theme", theme);
-  const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.setAttribute("content", theme === "dark" ? "#071f36" : "#faf0ca");
+  root().setAttribute("data-theme", theme);
+  syncMeta();
+}
+
+function applyAccent(accent: Accent) {
+  root().setAttribute("data-accent", accent);
+  syncMeta();
 }
 
 export function useTheme() {
   const [theme, setTheme] = useState<Theme>(readTheme);
+  const [accent, setAccentState] = useState<Accent>(readAccent);
 
   useEffect(() => {
     applyTheme(theme);
   }, [theme]);
+
+  useEffect(() => {
+    applyAccent(accent);
+  }, [accent]);
+
+  function setAccent(next: Accent) {
+    localStorage.setItem("accent", next);
+    setAccentState(next);
+  }
 
   function toggle(origin?: { clientX: number; clientY: number }) {
     const next: Theme = theme === "dark" ? "light" : "dark";
@@ -47,5 +74,5 @@ export function useTheme() {
       .catch(() => {});
   }
 
-  return { theme, toggle };
+  return { theme, toggle, accent, setAccent };
 }

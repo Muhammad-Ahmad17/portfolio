@@ -33,7 +33,7 @@ function go(href: string) {
 }
 
 export function Interact({ showNav }: { showNav: boolean }) {
-  const { theme, toggle } = useTheme();
+  const { theme, toggle, accent, setAccent } = useTheme();
   const [active, setActive] = useState("summary");
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
@@ -77,17 +77,21 @@ export function Interact({ showNav }: { showNav: boolean }) {
           run: () => go(item.href),
         })),
       { id: "resume", label: "Download résumé", hint: "PDF", run: () => go(portfolio.resumePdf) },
-      { id: "general", label: "General résumé", hint: "PDF", run: () => go(portfolio.generalPdf) },
       { id: "feed", label: "Feed", hint: "Page", run: () => go("/feed") },
-      { id: "notes", label: "Notes", hint: "Page", run: () => go("/notes") },
       {
         id: "theme",
         label: theme === "dark" ? "Light mode" : "Dark mode",
         hint: "Theme",
         run: () => toggle({ clientX: window.innerWidth / 2, clientY: 80 }),
       },
+      {
+        id: "accent",
+        label: accent === "red" ? "Green accent" : "Red accent",
+        hint: "Theme",
+        run: () => setAccent(accent === "red" ? "green" : "red"),
+      },
     ];
-  }, [theme, toggle]);
+  }, [theme, toggle, accent, setAccent]);
 
   const visible = commands.filter((command) => {
     const hay = `${command.label} ${command.hint}`.toLowerCase();
@@ -217,6 +221,9 @@ export function Interact({ showNav }: { showNav: boolean }) {
       <div ref={spotRef} className="spotlight no-print" aria-hidden="true" />
       {showNav ? (
         <div className="nav-bar no-print">
+          <p className="nav-current" aria-hidden="true">
+            {sections.find(([, id]) => id === active)?.[0] ?? "Summary"}
+          </p>
           <nav className="section-nav" aria-label="Sections">
             {sections.map(([label, id]) => (
               <a key={id} href={`#${id}`} aria-current={active === id ? "true" : undefined}>
@@ -236,7 +243,7 @@ export function Interact({ showNav }: { showNav: boolean }) {
             }}
           >
             <span className="sr-only">Open command palette</span>
-            <span aria-hidden="true">Jump</span>
+            <span aria-hidden="true">Menu</span>
           </button>
         </div>
       ) : null}

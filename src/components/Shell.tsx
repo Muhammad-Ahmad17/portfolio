@@ -25,9 +25,6 @@ export function Shell({ children }: { children: ReactNode }) {
             <Link to="/feed" aria-current={pathname === "/feed" ? "page" : undefined}>
               Feed
             </Link>
-            <Link to="/notes" aria-current={pathname.startsWith("/notes") ? "page" : undefined}>
-              Notes
-            </Link>
           </nav>
           <button
             type="button"
@@ -48,8 +45,7 @@ export function Shell({ children }: { children: ReactNode }) {
           <a href={`mailto:${portfolio.email}`}>{portfolio.email}</a>
           {" · "}
           <Link to="/feed">Feed</Link>
-          {" · "}
-          <Link to="/notes">Notes</Link>
+
         </p>
         <p>
           <a className="to-top" href="#content" onClick={(e) => { e.preventDefault(); window.scrollTo({ top: 0, behavior: "smooth" }); }}>

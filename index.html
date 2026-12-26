@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="light">
+<html lang="en" data-theme="light" data-accent="red">
 
 <head>
   <meta charset="UTF-8" />
@@ -11,8 +11,10 @@
         var stored = localStorage.getItem("theme");
         if (stored === "dark" || stored === "light") {
           document.documentElement.setAttribute("data-theme", stored);
-          var meta = document.querySelector('meta[name="theme-color"]');
-          if (meta) meta.setAttribute("content", stored === "dark" ? "#071f36" : "#faf0ca");
+        }
+        var accent = localStorage.getItem("accent");
+        if (accent === "red" || accent === "green") {
+          document.documentElement.setAttribute("data-accent", accent);
         }
         if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
           document.documentElement.classList.add("motion");

@@ -75,7 +75,7 @@ function Chips({ items }: { items: readonly string[] }) {
 
 export default function Home() {
   usePageTitle(`${portfolio.name} — résumé`);
-  const { theme, toggle } = useTheme();
+  const { theme, toggle, accent, setAccent } = useTheme();
 
   return (
     <Shell>
@@ -102,6 +102,13 @@ export default function Home() {
           </p>
         </div>
         <div className="head-actions">
+          <div className="accents no-print" role="group" aria-label="Accent colour">
+            {(["red", "green"] as const).map((name) => (
+              <button key={name} type="button" data-accent={name} aria-pressed={accent === name} onClick={() => setAccent(name)}>
+                {name === "red" ? "Red" : "Green"}
+              </button>
+            ))}
+          </div>
           <button
             type="button"
             className="theme no-print"
@@ -112,9 +119,6 @@ export default function Home() {
           </button>
           <a className="download" href={portfolio.resumePdf}>
             Download résumé
-          </a>
-          <a className="quiet" href={portfolio.generalPdf}>
-            General résumé
           </a>
         </div>
         <ul className="contacts" id="contact">
