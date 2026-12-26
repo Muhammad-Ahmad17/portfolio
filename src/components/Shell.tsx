@@ -1,21 +1,20 @@
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { Icon } from "@/components/Icon";
-import { Interact } from "@/components/Interact";
+import { Interact, MenuToggle } from "@/components/Interact";
 import { portfolio } from "@/data/portfolio";
-import { useTheme } from "@/theme/useTheme";
 
 export function Shell({ children }: { children: ReactNode }) {
   const { pathname } = useLocation();
-  const { theme, toggle } = useTheme();
-  const isHome = pathname === "/";
+    const isHome = pathname === "/";
+  const [menuOpen, setMenuOpen] = useState(false);
 
   return (
     <>
       <a className="skip no-print" href="#content">
         Skip to content
       </a>
-      <Interact showNav={isHome} />
+      <Interact showNav={isHome} open={menuOpen} setOpen={setMenuOpen} />
       {isHome ? null : (
         <header className="topbar no-print">
           <Link to="/" className="brand">
@@ -26,14 +25,7 @@ export function Shell({ children }: { children: ReactNode }) {
               Feed
             </Link>
           </nav>
-          <button
-            type="button"
-            className="theme"
-            onClick={(event) => toggle({ clientX: event.clientX, clientY: event.clientY })}
-            aria-pressed={theme === "dark"}
-          >
-            {theme === "dark" ? "Light mode" : "Dark mode"}
-          </button>
+          <MenuToggle open={menuOpen} onOpen={() => setMenuOpen(true)} />
         </header>
       )}
       <main id="content">{children}</main>

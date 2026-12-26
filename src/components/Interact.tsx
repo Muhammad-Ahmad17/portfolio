@@ -1,7 +1,8 @@
-import { useEffect, useId, useMemo, useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import { useEffect, useRef, useState } from "react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import { Icon } from "@/components/Icon";
 import { portfolio } from "@/data/portfolio";
-import { bindToast, showToast } from "@/lib/toast";
+import { bindToast } from "@/lib/toast";
 import { useTheme } from "@/theme/useTheme";
 
 const sections = [
@@ -12,91 +13,47 @@ const sections = [
   ["Skills", "skills"],
 ] as const;
 
-type Command = {
-  id: string;
-  label: string;
-  hint: string;
-  run: () => void;
-};
-
-function go(href: string) {
-  if (href.startsWith("#")) {
-    document.querySelector(href)?.scrollIntoView({ behavior: "smooth", block: "start" });
-    history.replaceState(null, "", href);
-    return;
-  }
-  if (href.startsWith("mailto:") || href.startsWith("tel:") || href.startsWith("/")) {
-    window.location.href = href;
-    return;
-  }
-  window.open(href, "_blank", "noopener,noreferrer");
+export function MenuToggle({ open, onOpen }: { open: boolean; onOpen: () => void }) {
+  return (
+    <button type="button" className="burger" aria-label="Open menu" aria-expanded={open} aria-haspopup="dialog" onClick={onOpen}>
+      <span aria-hidden="true" />
+      <span aria-hidden="true" />
+      <span aria-hidden="true" />
+    </button>
+  );
 }
 
-export function Interact({ showNav }: { showNav: boolean }) {
-  const { theme, toggle, accent, setAccent } = useTheme();
+type InteractProps = { showNav: boolean; open: boolean; setOpen: (open: boolean) => void };
+
+export function Interact({ showNav, open, setOpen }: InteractProps) {
+  const { theme, toggle } = useTheme();
+  const { pathname } = useLocation();
+  const navigate = useNavigate();
   const [active, setActive] = useState("summary");
-  const [open, setOpen] = useState(false);
-  const [query, setQuery] = useState("");
-  const [cursor, setCursor] = useState(0);
   const [toast, setToast] = useState("");
-  const inputRef = useRef<HTMLInputElement>(null);
-  const returnFocus = useRef<HTMLElement | null>(null);
-  const listId = useId();
   const spotRef = useRef<HTMLDivElement>(null);
+  const closeRef = useRef<HTMLButtonElement>(null);
+  const returnFocus = useRef<HTMLElement | null>(null);
 
-  const commands = useMemo<Command[]>(() => {
-    const jump = sections.map(([label, id]) => ({
-      id: `go-${id}`,
-      label,
-      hint: "Section",
-      run: () => go(`#${id}`),
-    }));
-    return [
-      ...jump,
-      { id: "email", label: "Email", hint: portfolio.email, run: () => go(`mailto:${portfolio.email}`) },
-      {
-        id: "copy",
-        label: "Copy email",
-        hint: portfolio.email,
-        run: async () => {
-          try {
-            await navigator.clipboard.writeText(portfolio.email);
-            showToast("Email copied");
-          } catch {
-            showToast("Could not copy email");
-          }
-        },
-      },
-      { id: "phone", label: "WhatsApp", hint: portfolio.phone, run: () => go(portfolio.phoneHref) },
-      ...portfolio.contacts
-        .filter((item) => !item.href.startsWith("mailto:") && item.href !== portfolio.phoneHref)
-        .map((item) => ({
-          id: item.label,
-          label: item.label,
-          hint: "Open",
-          run: () => go(item.href),
-        })),
-      { id: "resume", label: "Download résumé", hint: "PDF", run: () => go(portfolio.resumePdf) },
-      { id: "feed", label: "Feed", hint: "Page", run: () => go("/feed") },
-      {
-        id: "theme",
-        label: theme === "dark" ? "Light mode" : "Dark mode",
-        hint: "Theme",
-        run: () => toggle({ clientX: window.innerWidth / 2, clientY: 80 }),
-      },
-      {
-        id: "accent",
-        label: accent === "red" ? "Green accent" : "Red accent",
-        hint: "Theme",
-        run: () => setAccent(accent === "red" ? "green" : "red"),
-      },
-    ];
-  }, [theme, toggle, accent, setAccent]);
+  const openMenu = () => {
+    returnFocus.current = document.activeElement as HTMLElement | null;
+    setOpen(true);
+  };
 
-  const visible = commands.filter((command) => {
-    const hay = `${command.label} ${command.hint}`.toLowerCase();
-    return hay.includes(query.trim().toLowerCase());
-  });
+  const closeMenu = () => {
+    setOpen(false);
+    returnFocus.current?.focus();
+  };
+
+  const goSection = (id: string) => {
+    setOpen(false);
+    if (pathname === "/") {
+      document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
+      history.replaceState(null, "", `#${id}`);
+    } else {
+      navigate({ pathname: "/", hash: id });
+    }
+  };
 
   useEffect(() => {
     return bindToast((message) => {
@@ -171,49 +128,47 @@ export function Interact({ showNav }: { showNav: boolean }) {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
+  // Menu open: lock page scroll, move focus in, close on Escape.
+  useEffect(() => {
+    if (!open) return;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    closeRef.current?.focus();
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") closeMenu();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = previous;
+      window.removeEventListener("keydown", onKey);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open]);
+
+  // Ctrl/Cmd + K still opens the menu for keyboard users.
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
         event.preventDefault();
-        setOpen((value) => {
-          if (!value) returnFocus.current = document.activeElement as HTMLElement | null;
-          return !value;
-        });
-        setQuery("");
-        setCursor(0);
+        if (open) closeMenu();
+        else openMenu();
       }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, []);
-
-  useEffect(() => {
-    if (open) inputRef.current?.focus();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
 
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        setOpen(false);
-        returnFocus.current?.focus();
-      } else if (event.key === "ArrowDown") {
-        event.preventDefault();
-        setCursor((value) => Math.min(value + 1, Math.max(visible.length - 1, 0)));
-      } else if (event.key === "ArrowUp") {
-        event.preventDefault();
-        setCursor((value) => Math.max(value - 1, 0));
-      } else if (event.key === "Enter") {
-        event.preventDefault();
-        const command = visible[cursor];
-        if (!command) return;
-        setOpen(false);
-        command.run();
-      }
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [open, visible, cursor]);
+  const contacts = [
+    { label: "Email", value: portfolio.email, href: `mailto:${portfolio.email}` },
+    { label: "WhatsApp", value: portfolio.phone, href: portfolio.phoneHref },
+    ...portfolio.contacts
+      .filter((item) => !item.href.startsWith("mailto:") && item.href !== portfolio.phoneHref)
+      .map((item) => ({ label: item.label, value: "", href: item.href })),
+  ];
+
+  let step = 0;
+  const delay = () => ({ ["--i" as string]: step++ });
 
   return (
     <>
@@ -221,9 +176,6 @@ export function Interact({ showNav }: { showNav: boolean }) {
       <div ref={spotRef} className="spotlight no-print" aria-hidden="true" />
       {showNav ? (
         <div className="nav-bar no-print">
-          <p className="nav-current" aria-hidden="true">
-            {sections.find(([, id]) => id === active)?.[0] ?? "Summary"}
-          </p>
           <nav className="section-nav" aria-label="Sections">
             {sections.map(([label, id]) => (
               <a key={id} href={`#${id}`} aria-current={active === id ? "true" : undefined}>
@@ -232,66 +184,89 @@ export function Interact({ showNav }: { showNav: boolean }) {
             ))}
             <Link to="/feed">Feed</Link>
           </nav>
-          <button
-            type="button"
-            className="kicker"
-            onClick={() => {
-              returnFocus.current = document.activeElement as HTMLElement | null;
-              setOpen(true);
-              setQuery("");
-              setCursor(0);
-            }}
-          >
-            <span className="sr-only">Open command palette</span>
-            <span aria-hidden="true">Menu</span>
-          </button>
+          <MenuToggle open={open} onOpen={openMenu} />
         </div>
       ) : null}
+
       {open ? (
-        <div className="palette no-print" role="presentation" onMouseDown={() => setOpen(false)}>
+        <div className="menu no-print" role="presentation" onMouseDown={closeMenu}>
           <div
-            className="palette-panel"
+            className="menu-panel"
             role="dialog"
             aria-modal="true"
-            aria-label="Jump to a section or link"
+            aria-label="Menu"
             onMouseDown={(event) => event.stopPropagation()}
           >
-            <input
-              ref={inputRef}
-              value={query}
-              placeholder="Jump to…"
-              aria-controls={listId}
-              aria-activedescendant={visible[cursor] ? `${listId}-${visible[cursor].id}` : undefined}
-              onChange={(event) => {
-                setQuery(event.target.value);
-                setCursor(0);
-              }}
-            />
-            <ul id={listId} role="listbox">
-              {visible.length === 0 ? <li className="empty">No matches</li> : null}
-              {visible.map((command, index) => (
-                <li key={command.id} role="presentation">
-                  <button
-                    id={`${listId}-${command.id}`}
-                    type="button"
-                    role="option"
-                    aria-selected={index === cursor}
-                    className={index === cursor ? "current" : undefined}
-                    onMouseEnter={() => setCursor(index)}
-                    onClick={() => {
-                      setOpen(false);
-                      command.run();
-                    }}
-                  >
-                    <span>{command.label}</span>
-                    <span className="hint">{command.hint}</span>
-                  </button>
+            <div className="menu-top">
+              <p>{portfolio.name}</p>
+              <button ref={closeRef} type="button" className="burger is-open" aria-label="Close menu" onClick={closeMenu}>
+                <span aria-hidden="true" />
+                <span aria-hidden="true" />
+                <span aria-hidden="true" />
+              </button>
+            </div>
+
+            <nav aria-label="Sections" className="menu-group">
+              <h2>On this page</h2>
+              <ul>
+                {sections.map(([label, id]) => (
+                  <li key={id} style={delay()}>
+                    <a
+                      href={`/#${id}`}
+                      onClick={(event) => {
+                        event.preventDefault();
+                        goSection(id);
+                      }}
+                    >
+                      {label}
+                      <Icon name="arrow" className="icon inline" />
+                    </a>
+                  </li>
+                ))}
+                <li style={delay()}>
+                  <Link to="/feed" onClick={() => setOpen(false)}>
+                    Feed
+                    <Icon name="arrow" className="icon inline" />
+                  </Link>
                 </li>
-              ))}
-            </ul>
+              </ul>
+            </nav>
+
+            <nav aria-label="Contact" className="menu-group">
+              <h2>Get in touch</h2>
+              <ul>
+                {contacts.map((item) => (
+                  <li key={item.label} style={delay()}>
+                    <a
+                      href={item.href}
+                      {...(/^https?:/i.test(item.href) ? { target: "_blank", rel: "noreferrer" } : {})}
+                      onClick={() => setOpen(false)}
+                    >
+                      {item.label}
+                      {item.value ? <span className="menu-value">{item.value}</span> : null}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+
+            <div className="menu-foot" style={delay()}>
+              <a className="download" href={portfolio.resumePdf} onClick={() => setOpen(false)}>
+                Download résumé
+              </a>
+              <button
+                type="button"
+                className="theme"
+                onClick={(event) => toggle({ clientX: event.clientX, clientY: event.clientY })}
+                aria-pressed={theme === "dark"}
+              >
+                {theme === "dark" ? "Light mode" : "Dark mode"}
+              </button>
+            </div>
           </div>
         </div>
       ) : null}
+
       <p className={`toast no-print${toast ? " show" : ""}`} role="status" aria-live="polite">
         {toast}
       </p>

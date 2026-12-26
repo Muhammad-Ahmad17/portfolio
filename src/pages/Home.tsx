@@ -7,6 +7,8 @@ import { Link } from "react-router-dom";
 import { offlineLiveUrls, portfolio, showPlaceholders, type PortfolioLink } from "@/data/portfolio";
 import type { ReactNode } from "react";
 import { formatDate } from "@/lib/formatDate";
+import { useEffect } from "react";
+import { useLocation } from "react-router-dom";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { useTheme } from "@/theme/useTheme";
 
@@ -75,7 +77,14 @@ function Chips({ items }: { items: readonly string[] }) {
 
 export default function Home() {
   usePageTitle(`${portfolio.name} — résumé`);
-  const { theme, toggle, accent, setAccent } = useTheme();
+  const { theme, toggle } = useTheme();
+  const { hash } = useLocation();
+
+  useEffect(() => {
+    if (!hash) return;
+    const id = window.setTimeout(() => document.getElementById(hash.slice(1))?.scrollIntoView({ block: "start" }), 60);
+    return () => window.clearTimeout(id);
+  }, [hash]);
 
   return (
     <Shell>
@@ -102,13 +111,6 @@ export default function Home() {
           </p>
         </div>
         <div className="head-actions">
-          <div className="accents no-print" role="group" aria-label="Accent colour">
-            {(["red", "green"] as const).map((name) => (
-              <button key={name} type="button" data-accent={name} aria-pressed={accent === name} onClick={() => setAccent(name)}>
-                {name === "red" ? "Red" : "Green"}
-              </button>
-            ))}
-          </div>
           <button
             type="button"
             className="theme no-print"
