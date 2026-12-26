@@ -67,9 +67,9 @@ export function Interact({ showNav }: { showNav: boolean }) {
           }
         },
       },
-      { id: "phone", label: "Phone", hint: portfolio.phone, run: () => go(portfolio.phoneHref) },
+      { id: "phone", label: "WhatsApp", hint: portfolio.phone, run: () => go(portfolio.phoneHref) },
       ...portfolio.contacts
-        .filter((item) => !item.href.startsWith("mailto:") && !item.href.startsWith("tel:"))
+        .filter((item) => !item.href.startsWith("mailto:") && item.href !== portfolio.phoneHref)
         .map((item) => ({
           id: item.label,
           label: item.label,
